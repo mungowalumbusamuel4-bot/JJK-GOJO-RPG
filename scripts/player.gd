@@ -12,7 +12,7 @@ extends CharacterBody3D
 var gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var dodge_timer: float = 0.0
 var touch_look_index: int = -1
-var character_profile: Dictionary = {}
+var character_profile: Dictionary = {}\nvar attack_cooldown: float = 0.0\n@export var attack_damage: float = 25.0\n@export var attack_range: float = 4.5
 
 
 func _ready() -> void:
