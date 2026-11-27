@@ -1,10 +1,12 @@
 # JJK Open World RPG — nouvelle base
 
-Projet fan non commercial en cours de conception, développé avec Godot 4.
+Projet fan en cours de conception, développé avec Godot 4. Utiliser uniquement des ressources originales ou autorisées.
 
 ## Première base technique
 - Prototype 3D à la troisième personne.
-- Personnage provisoire représenté par une capsule (aucun modèle final n'est encore intégré).
+- Écran de création : nom, genre, grade initial et couleur provisoire de tenue.
+- Le profil choisi est transmis au personnage au lancement de la partie.
+- Personnage provisoire représenté par une capsule (le modèle 3D final reste à créer).
 - Déplacement, course, saut et esquive.
 - Caméra derrière le personnage, contrôle à la souris ou par glissement tactile.
 - Commandes tactiles à l'écran.
@@ -12,7 +14,7 @@ Projet fan non commercial en cours de conception, développé avec Godot 4.
 
 ## Ouvrir le projet
 1. Installer Godot 4.
-2. Télécharger ou cloner ce dépôt.
+2. Télécharger le ZIP de la branche `restart-from-zero` ou cloner cette branche.
 3. Dans Godot, choisir **Importer**, puis sélectionner ce dossier.
 4. Ouvrir `project.godot` et lancer le projet avec F6/F5.
 
@@ -21,8 +23,8 @@ Projet fan non commercial en cours de conception, développé avec Godot 4.
 - Souris : orienter la caméra (cliquer dans la fenêtre pour capturer la souris).
 - Espace : sauter.
 - Maj : courir.
-- Q : esquiver.
-- Sur Android : utiliser les boutons tactiles affichés.
+- E : esquiver.
+- Sur Android : utiliser les boutons tactiles affichés; glisser dans la partie supérieure droite pour orienter la caméra.
 
 ## État
-Cette version est une fondation de prototype. Les modèles de personnages, les animations, les combats, les missions, la sauvegarde, le monde persistant et le multijoueur restent à développer et à tester. Aucun APK n'a encore été généré.
+Cette version est une fondation de prototype. Le modèle 3D personnalisable, les animations, les combats, les missions, la sauvegarde, le monde persistant et le multijoueur restent à développer et à tester. Aucun APK n'a encore été généré. Le projet n'a pas encore été exécuté dans l'éditeur Godot.
