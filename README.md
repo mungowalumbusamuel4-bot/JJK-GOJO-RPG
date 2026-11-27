@@ -23,7 +23,11 @@ Projet fan en cours de conception, développé avec Godot 4. Utiliser uniquement
 - Souris : orienter la caméra (cliquer dans la fenêtre pour capturer la souris).
 - Espace : sauter.
 - Maj : courir.
-- E : esquiver.\n- F : attaque de base (les objets ciblés doivent appartenir au groupe `combat_targets` et utiliser `combat_target.gd`).
+- E : esquiver.\n- F : attaque de base.
+- 1 : Bleu (délai de recharge 5 s).
+- 2 : Rouge (délai de recharge 8 s).
+- 3 : Violet (délai de recharge 18 s).
+- Les techniques touchent les objets du groupe `combat_targets` qui utilisent `combat_target.gd`.
 - Sur Android : utiliser les boutons tactiles affichés; glisser dans la partie supérieure droite pour orienter la caméra.
 
 ## État
