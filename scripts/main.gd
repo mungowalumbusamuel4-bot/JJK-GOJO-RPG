@@ -3,6 +3,7 @@ extends Node3D
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player.tscn")
 const MOBILE_HUD_SCRIPT = preload("res://scripts/mobile_hud.gd")
 const CHARACTER_CREATOR_SCRIPT = preload("res://scripts/character_creator.gd")
+const COMBAT_TARGET_SCRIPT = preload("res://scripts/combat_target.gd")
 
 var player_instance: CharacterBody3D
 
@@ -68,6 +69,7 @@ func _build_test_area() -> void:
 	_create_box("Building_C", Vector3(10.0, 11.0, 8.0), Vector3(-20.0, 5.5, 13.0), Color(0.22, 0.31, 0.34))
 	_create_box("Building_D", Vector3(8.0, 15.0, 8.0), Vector3(20.0, 7.5, 15.0), Color(0.34, 0.30, 0.23))
 	_create_box("Building_E", Vector3(7.0, 9.0, 7.0), Vector3(-4.0, 4.5, -27.0), Color(0.25, 0.29, 0.39))
+	_create_training_target()
 
 
 func _create_box(box_name: String, box_size: Vector3, box_position: Vector3, color: Color) -> void:
@@ -93,3 +95,31 @@ func _create_box(box_name: String, box_size: Vector3, box_position: Vector3, col
 	body.add_child(collision)
 
 	add_child(body)
+
+
+
+func _create_training_target() -> void:
+	var target := StaticBody3D.new()
+	target.name = "TrainingCurse"
+	target.set_script(COMBAT_TARGET_SCRIPT)
+	target.position = Vector3(0.0, 1.0, -6.0)
+
+	var visual := MeshInstance3D.new()
+	visual.name = "Visual"
+	var mesh := CapsuleMesh.new()
+	mesh.radius = 0.65
+	mesh.height = 2.0
+	visual.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.32, 0.18, 0.42)
+	material.roughness = 0.72
+	visual.material_override = material
+	target.add_child(visual)
+
+	var collision := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.65
+	shape.height = 2.0
+	collision.shape = shape
+	target.add_child(collision)
+	add_child(target)
