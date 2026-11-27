@@ -12,7 +12,13 @@ extends CharacterBody3D
 var gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var dodge_timer: float = 0.0
 var touch_look_index: int = -1
-var character_profile: Dictionary = {}\nvar attack_cooldown: float = 0.0\n@export var attack_damage: float = 25.0\n@export var attack_range: float = 4.5
+var character_profile: Dictionary = {}
+var attack_cooldown: float = 0.0
+@export var attack_damage: float = 25.0
+@export var attack_range: float = 4.5
+var attack_cooldown: float = 0.0
+@export var attack_damage: float = 25.0
+@export var attack_range: float = 4.5
 
 
 func _ready() -> void:
@@ -36,6 +42,9 @@ func apply_character_profile(profile: Dictionary) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0:
+		_perform_attack()
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
@@ -94,6 +103,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		_rotate_camera(event.relative)
 
 
+func _perform_attack() -> void:
+	attack_cooldown = 0.55
+	var camera := camera_pivot.find_child("Camera3D", true, false) as Camera3D
+	if camera == null:
+		return
+	var origin := camera.global_position
+	var end := origin + (-camera.global_basis.z * attack_range)
+	var query := PhysicsRayQueryParameters3D.create(origin, end)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+	var target := hit.get("collider") as Node
+	if target and target.is_in_group("combat_targets") and target.has_method("receive_hit"):
+		target.receive_hit(attack_damage, self)
+
+
 func _rotate_camera(relative_motion: Vector2) -> void:
 	camera_pivot.rotation.y -= relative_motion.x * look_sensitivity
 	camera_pivot.rotation.x = clampf(
@@ -113,6 +139,7 @@ func _setup_input_actions() -> void:
 	_add_key_action("jump", KEY_SPACE)
 	_add_key_action("sprint", KEY_SHIFT)
 	_add_key_action("dodge", KEY_E)
+	_add_key_action("attack", KEY_F)
 
 
 func _add_key_action(action_name: StringName, key_code: Key) -> void:
