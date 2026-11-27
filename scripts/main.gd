@@ -11,6 +11,8 @@ var gojo_bar: ProgressBar
 var enemy_attack_cooldown := 0.0
 var technique_ready := true
 var attack_ready := true
+var buildings: Array[MeshInstance3D] = []
+var building_damage: Dictionary = {}
 
 func _process(delta: float) -> void:
 	if enemy_attack_cooldown > 0.0:
@@ -43,13 +45,18 @@ func _build_world() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.55, 0.62, 0.78)
-	env.ambient_light_energy = 0.8
+	env.ambient_light_energy = 0.65
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.18, 0.20, 0.30)
+	env.fog_density = 0.008
 	environment.environment = env
 	add_child(environment)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-55, -30, 0)
-	sun.light_energy = 1.2
+	sun.light_energy = 0.85
+	sun.light_color = Color(0.72, 0.80, 1.0)
 	add_child(sun)
 
 	var ground := MeshInstance3D.new()
@@ -57,7 +64,7 @@ func _build_world() -> void:
 	plane.size = Vector2(100, 100)
 	ground.mesh = plane
 	var ground_mat := StandardMaterial3D.new()
-	ground_mat.albedo_color = Color(0.19, 0.22, 0.26)
+	ground_mat.albedo_color = Color(0.075, 0.085, 0.12)
 	ground.material_override = ground_mat
 	add_child(ground)
 
@@ -81,9 +88,38 @@ func _build_world() -> void:
 			building.mesh = box
 			building.position = Vector3(x * 8.0, height / 2.0, z * 8.0)
 			var mat := StandardMaterial3D.new()
-			mat.albedo_color = Color(0.22, 0.25, 0.31)
+			mat.albedo_color = Color(0.12, 0.15, 0.23)
+			mat.roughness = 0.82
 			building.material_override = mat
 			add_child(building)
+			buildings.append(building)
+			building_damage[building] = 0
+			# Fenetres lumineuses pour une ambiance de ville nocturne animee.
+			for floor_index in range(1, int(height / 1.5)):
+				for side in [-1.0, 1.0]:
+					var window := MeshInstance3D.new()
+					var window_mesh := BoxMesh.new()
+					window_mesh.size = Vector3(0.72, 0.42, 0.06)
+					window.mesh = window_mesh
+					var window_mat := StandardMaterial3D.new()
+					window_mat.albedo_color = Color(0.35, 0.55, 0.85)
+					window_mat.emission_enabled = true
+					window_mat.emission = Color(0.12, 0.25, 0.55)
+					window_mat.emission_energy_multiplier = 0.65
+					window.material_override = window_mat
+					window.position = building.position + Vector3(side * 1.35, -height / 2.0 + floor_index * 1.35, -2.53)
+					add_child(window)
+	# Bandes de route pour renforcer le decor urbain.
+	for lane in range(-2, 3):
+		var marking := MeshInstance3D.new()
+		var marking_mesh := BoxMesh.new()
+		marking_mesh.size = Vector3(0.12, 0.025, 2.2)
+		marking.mesh = marking_mesh
+		var marking_mat := StandardMaterial3D.new()
+		marking_mat.albedo_color = Color(0.65, 0.72, 0.88)
+		marking.material_override = marking_mat
+		marking.position = Vector3(float(lane) * 2.2, 0.02, -5.0)
+		add_child(marking)
 
 func _spawn_enemy(spawn_position: Vector3) -> void:
 	var fleau := Node3D.new()
@@ -243,6 +279,7 @@ func _on_technique() -> void:
 	for spirit in enemies.duplicate():
 		if is_instance_valid(spirit) and player.global_position.distance_to(spirit.global_position) < 12.0:
 			_damage_enemy(spirit, 50.0)
+	_damage_nearby_buildings(player.global_position, 14.0)
 	var orb := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.8
@@ -288,3 +325,28 @@ func _finish_technique(orb: Node) -> void:
 	technique_ready = true
 	if not enemies.is_empty():
 		status_label.text = "GOJO  |  %d fléau(x) restant(s)" % enemies.size()
+
+
+func _damage_nearby_buildings(origin: Vector3, radius: float) -> void:
+	for building in buildings:
+		if not is_instance_valid(building):
+			continue
+		if origin.distance_to(building.global_position) > radius:
+			continue
+		var stage := int(building_damage.get(building, 0))
+		if stage >= 3:
+			continue
+		stage += 1
+		building_damage[building] = stage
+		var damaged_material := StandardMaterial3D.new()
+		if stage == 1:
+			damaged_material.albedo_color = Color(0.20, 0.13, 0.20)
+			building.scale = Vector3(1.0, 0.96, 1.0)
+		elif stage == 2:
+			damaged_material.albedo_color = Color(0.12, 0.075, 0.11)
+			building.scale = Vector3(0.94, 0.90, 0.94)
+		else:
+			damaged_material.albedo_color = Color(0.055, 0.045, 0.075)
+			building.scale = Vector3(0.82, 0.72, 0.82)
+		building.material_override = damaged_material
+	status_label.text = "HOLLOW PURPLE : les batiments proches subissent des degats !"
