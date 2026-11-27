@@ -6,8 +6,24 @@ var status_label: Label
 var enemy: Node3D
 var enemy_health := 100.0
 var enemy_bar: ProgressBar
+var gojo_health := 100.0
+var gojo_bar: ProgressBar
+var enemy_attack_cooldown := 0.0
 var technique_ready := true
 var attack_ready := true
+
+func _process(delta: float) -> void:
+	if enemy_attack_cooldown > 0.0:
+		enemy_attack_cooldown -= delta
+	if is_instance_valid(enemy) and is_instance_valid(player) and gojo_health > 0.0:
+		if player.global_position.distance_to(enemy.global_position) < 2.8 and enemy_attack_cooldown <= 0.0:
+			gojo_health = maxf(0.0, gojo_health - 10.0)
+			gojo_bar.value = gojo_health
+			enemy_attack_cooldown = 1.2
+			if gojo_health <= 0.0:
+				status_label.text = "GOJO EST VAINCU — recommence la mission"
+			else:
+				status_label.text = "Gojo touché ! Vie restante : %d%%" % int(gojo_health)
 
 func _ready() -> void:
 	_build_world()
@@ -108,6 +124,17 @@ func _build_hud() -> void:
 	status_label.position = Vector2(24, 18)
 	status_label.add_theme_font_size_override("font_size", 20)
 	panel.add_child(status_label)
+
+	var gojo_title := Label.new()
+	gojo_title.text = "VIE DE GOJO"
+	gojo_title.position = Vector2(24, 104)
+	panel.add_child(gojo_title)
+	gojo_bar = ProgressBar.new()
+	gojo_bar.position = Vector2(24, 130)
+	gojo_bar.size = Vector2(230, 18)
+	gojo_bar.max_value = 100
+	gojo_bar.value = gojo_health
+	panel.add_child(gojo_bar)
 
 	var hp_title := Label.new()
 	hp_title.text = "VIE DE L'ESPRIT"
