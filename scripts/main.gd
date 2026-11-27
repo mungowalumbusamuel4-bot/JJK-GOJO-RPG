@@ -2,14 +2,31 @@ extends Node3D
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player.tscn")
 const MOBILE_HUD_SCRIPT = preload("res://scripts/mobile_hud.gd")
+const CHARACTER_CREATOR_SCRIPT = preload("res://scripts/character_creator.gd")
+
+var player_instance: CharacterBody3D
+
 
 func _ready() -> void:
 	_create_environment()
 	_build_test_area()
+	_show_character_creator()
 
-	var player := PLAYER_SCENE.instantiate()
-	player.position = Vector3(0.0, 0.05, 7.0)
-	add_child(player)
+
+func _show_character_creator() -> void:
+	var creator = CHARACTER_CREATOR_SCRIPT.new()
+	creator.character_confirmed.connect(_start_game)
+	add_child(creator)
+
+
+func _start_game(profile: Dictionary) -> void:
+	if player_instance != null:
+		return
+
+	player_instance = PLAYER_SCENE.instantiate()
+	player_instance.position = Vector3(0.0, 0.05, 7.0)
+	add_child(player_instance)
+	player_instance.apply_character_profile(profile)
 
 	var hud := MOBILE_HUD_SCRIPT.new()
 	add_child(hud)
