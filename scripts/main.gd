@@ -3,11 +3,12 @@ extends Node3D
 const PLAYER_SCENE = preload("res://scenes/player.tscn")
 var player: CharacterBody3D
 var status_label: Label
+var technique_ready := true
 
 func _ready() -> void:
 	_build_world()
 	player = PLAYER_SCENE.instantiate()
-	player.position = Vector3(0, 0.2, 5)
+	player.position = Vector3(0, 0.95, 5)
 	add_child(player)
 	_build_hud()
 
@@ -67,7 +68,7 @@ func _build_hud() -> void:
 	layer.add_child(panel)
 
 	status_label = Label.new()
-	status_label.text = "GOJO  |  Prototype - exploration"
+	status_label.text = "GOJO  |  Mission 1 : Exploration"
 	status_label.position = Vector2(24, 18)
 	status_label.add_theme_font_size_override("font_size", 22)
 	panel.add_child(status_label)
@@ -85,17 +86,16 @@ func _build_hud() -> void:
 		button.anchor_left = 0
 		button.anchor_top = 1
 		button.position = item[1]
-		button.pressed.connect(_on_direction.bind(item[2]))
 		button.button_down.connect(_on_direction.bind(item[2]))
 		button.button_up.connect(_on_stop)
 		panel.add_child(button)
 
 	var technique := Button.new()
-	technique.text = "TECHNIQUE"
-	technique.size = Vector2(150, 58)
+	technique.text = "HOLLOW PURPLE"
+	technique.size = Vector2(170, 58)
 	technique.anchor_left = 1
 	technique.anchor_top = 1
-	technique.position = Vector2(-178, -82)
+	technique.position = Vector2(-198, -82)
 	technique.pressed.connect(_on_technique)
 	panel.add_child(technique)
 
@@ -108,4 +108,34 @@ func _on_stop() -> void:
 		player.set_virtual_move(Vector2.ZERO)
 
 func _on_technique() -> void:
-	status_label.text = "Énergie occulte : technique de démonstration !"
+	if not technique_ready or not is_instance_valid(player):
+		return
+	technique_ready = false
+	status_label.text = "HOLLOW PURPLE : technique en démonstration"
+	var orb := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.8
+	sphere.height = 1.6
+	orb.mesh = sphere
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.48, 0.12, 0.95, 0.95)
+	material.emission_enabled = true
+	material.emission = Color(0.42, 0.08, 1.0)
+	material.emission_energy_multiplier = 2.5
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	orb.material_override = material
+	orb.global_position = player.global_position + Vector3(0, 1.6, -1.5)
+	add_child(orb)
+
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(orb, "scale", Vector3(2.8, 2.8, 2.8), 1.0)
+	tween.tween_property(orb, "position", orb.position + Vector3(0, 0, -10), 1.0)
+	tween.tween_property(material, "albedo_color", Color(0.48, 0.12, 0.95, 0.0), 1.0)
+	tween.finished.connect(_finish_technique.bind(orb))
+
+func _finish_technique(orb: Node) -> void:
+	if is_instance_valid(orb):
+		orb.queue_free()
+	technique_ready = true
+	status_label.text = "GOJO  |  Mission 1 : Exploration"
