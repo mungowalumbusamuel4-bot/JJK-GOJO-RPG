@@ -27,6 +27,16 @@ func receive_hit(amount: float, _source: Node3D = null) -> void:
 		queue_free()
 
 
+func receive_technique(amount: float, technique: String, source: Node3D = null) -> void:
+	receive_hit(amount, source)
+	if _mesh and _mesh.material_override is StandardMaterial3D:
+		var material := _mesh.material_override as StandardMaterial3D
+		match technique:
+			"blue": material.albedo_color = Color(0.18, 0.48, 1.0)
+			"red": material.albedo_color = Color(1.0, 0.18, 0.12)
+			"purple": material.albedo_color = Color(0.62, 0.24, 0.88)
+
+
 func _process(delta: float) -> void:
 	if _flash_timer > 0.0:
 		_flash_timer = maxf(0.0, _flash_timer - delta)
