@@ -14,9 +14,7 @@ var dodge_timer: float = 0.0
 var touch_look_index: int = -1
 var character_profile: Dictionary = {}
 var attack_cooldown: float = 0.0
-@export var attack_damage: float = 25.0
-@export var attack_range: float = 4.5
-var attack_cooldown: float = 0.0
+var technique_cooldowns := {"blue": 0.0, "red": 0.0, "purple": 0.0}
 @export var attack_damage: float = 25.0
 @export var attack_range: float = 4.5
 
@@ -43,8 +41,16 @@ func apply_character_profile(profile: Dictionary) -> void:
 
 func _physics_process(delta: float) -> void:
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
+	for technique in technique_cooldowns.keys():
+		technique_cooldowns[technique] = maxf(0.0, float(technique_cooldowns[technique]) - delta)
 	if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0:
 		_perform_attack()
+	if Input.is_action_just_pressed("technique_blue"):
+		_use_gojo_technique("blue")
+	if Input.is_action_just_pressed("technique_red"):
+		_use_gojo_technique("red")
+	if Input.is_action_just_pressed("technique_purple"):
+		_use_gojo_technique("purple")
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
@@ -120,6 +126,32 @@ func _perform_attack() -> void:
 		target.receive_hit(attack_damage, self)
 
 
+func _use_gojo_technique(technique: String) -> void:
+	if float(technique_cooldowns.get(technique, 0.0)) > 0.0:
+		return
+	var cooldowns := {"blue": 5.0, "red": 8.0, "purple": 18.0}
+	var damages := {"blue": 40.0, "red": 65.0, "purple": 100.0}
+	var ranges := {"blue": 10.0, "red": 8.0, "purple": 14.0}
+	technique_cooldowns[technique] = cooldowns[technique]
+	_apply_technique_hit(technique, damages[technique], ranges[technique])
+
+
+func _apply_technique_hit(technique: String, damage: float, range_value: float) -> void:
+	var camera := camera_pivot.find_child("Camera3D", true, false) as Camera3D
+	if camera == null:
+		return
+	var origin := camera.global_position
+	var end := origin + (-camera.global_basis.z * range_value)
+	var query := PhysicsRayQueryParameters3D.create(origin, end)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+	var target := hit.get("collider") as Node
+	if target and target.is_in_group("combat_targets") and target.has_method("receive_technique"):
+		target.receive_technique(damage, technique, self)
+
+
 func _rotate_camera(relative_motion: Vector2) -> void:
 	camera_pivot.rotation.y -= relative_motion.x * look_sensitivity
 	camera_pivot.rotation.x = clampf(
@@ -140,6 +172,9 @@ func _setup_input_actions() -> void:
 	_add_key_action("sprint", KEY_SHIFT)
 	_add_key_action("dodge", KEY_E)
 	_add_key_action("attack", KEY_F)
+	_add_key_action("technique_blue", KEY_1)
+	_add_key_action("technique_red", KEY_2)
+	_add_key_action("technique_purple", KEY_3)
 
 
 func _add_key_action(action_name: StringName, key_code: Key) -> void:
