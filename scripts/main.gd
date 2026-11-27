@@ -87,7 +87,7 @@ func _build_world() -> void:
 
 func _spawn_enemy(spawn_position: Vector3) -> void:
 	var spirit := Node3D.new()
-	spirit.name = "EspritMaudit"
+	spirit.name = "Fleau"
 	spirit.position = spawn_position
 	var body := MeshInstance3D.new()
 	var capsule := CapsuleMesh.new()
@@ -126,7 +126,7 @@ func _build_hud() -> void:
 	layer.add_child(panel)
 
 	status_label = Label.new()
-	status_label.text = "GOJO  |  Mission 1 : Vaincre l'esprit maudit"
+	status_label.text = "GOJO  |  Mission 1 : Vaincre l'fléau"
 	status_label.position = Vector2(24, 18)
 	status_label.add_theme_font_size_override("font_size", 20)
 	panel.add_child(status_label)
@@ -143,7 +143,7 @@ func _build_hud() -> void:
 	panel.add_child(gojo_bar)
 
 	var hp_title := Label.new()
-	hp_title.text = "VIE DE L'ESPRIT"
+	hp_title.text = "VIE DU FLÉAU"
 	hp_title.position = Vector2(24, 52)
 	panel.add_child(hp_title)
 	enemy_bar = ProgressBar.new()
@@ -212,7 +212,7 @@ func _on_attack() -> void:
 		return
 	var target := _nearest_enemy(4.5)
 	if target == null:
-		status_label.text = "Approche-toi d'un esprit maudit !"
+		status_label.text = "Approche-toi d'un fléau !"
 		return
 	attack_ready = false
 	_damage_enemy(target, 20.0)
@@ -260,15 +260,15 @@ func _damage_enemy(target: Node3D, amount: float) -> void:
 		enemy_healths.erase(target)
 		target.queue_free()
 		if enemies.is_empty():
-			status_label.text = "MISSION TERMINEE : tous les esprits sont vaincus !"
+			status_label.text = "MISSION TERMINEE : tous les fléaux sont vaincus !"
 		else:
-			status_label.text = "Esprit vaincu ! %d esprit(s) restant(s)." % enemies.size()
+			status_label.text = "Fléau vaincu ! %d fléau(x) restant(s)." % enemies.size()
 	else:
-		status_label.text = "Esprit maudit touche ! Vie restante : %d%%." % int(remaining)
+		status_label.text = "Fléau touche ! Vie restante : %d%%." % int(remaining)
 
 func _finish_technique(orb: Node) -> void:
 	if is_instance_valid(orb):
 		orb.queue_free()
 	technique_ready = true
 	if not enemies.is_empty():
-		status_label.text = "GOJO  |  %d esprit(s) restant(s)" % enemies.size()
+		status_label.text = "GOJO  |  %d fléau(x) restant(s)" % enemies.size()
