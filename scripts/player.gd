@@ -12,10 +12,27 @@ extends CharacterBody3D
 var gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var dodge_timer: float = 0.0
 var touch_look_index: int = -1
+var character_profile: Dictionary = {}
 
 
 func _ready() -> void:
 	_setup_input_actions()
+
+
+func apply_character_profile(profile: Dictionary) -> void:
+	character_profile = profile.duplicate(true)
+
+	var outfit_colors := {
+		"Bleu": Color(0.16, 0.38, 0.82),
+		"Rouge": Color(0.72, 0.16, 0.20),
+		"Noir": Color(0.10, 0.12, 0.17),
+		"Vert": Color(0.16, 0.48, 0.31)
+	}
+	var selected_color: Color = outfit_colors.get(String(profile.get("outfit_color", "Bleu")), Color(0.16, 0.38, 0.82))
+	var material := StandardMaterial3D.new()
+	material.albedo_color = selected_color
+	material.roughness = 0.62
+	$Visual.material_override = material
 
 
 func _physics_process(delta: float) -> void:
