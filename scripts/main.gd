@@ -3,13 +3,18 @@ extends Node3D
 const PLAYER_SCENE = preload("res://scenes/player.tscn")
 var player: CharacterBody3D
 var status_label: Label
+var enemy: Node3D
+var enemy_health := 100.0
+var enemy_bar: ProgressBar
 var technique_ready := true
+var attack_ready := true
 
 func _ready() -> void:
 	_build_world()
 	player = PLAYER_SCENE.instantiate()
 	player.position = Vector3(0, 0.95, 5)
 	add_child(player)
+	_spawn_enemy()
 	_build_hud()
 
 func _build_world() -> void:
@@ -60,6 +65,37 @@ func _build_world() -> void:
 			building.material_override = mat
 			add_child(building)
 
+func _spawn_enemy() -> void:
+	enemy = Node3D.new()
+	enemy.name = "EspritMaudit"
+	enemy.position = Vector3(0, 0, 0)
+	var body := MeshInstance3D.new()
+	var capsule := CapsuleMesh.new()
+	capsule.radius = 0.65
+	capsule.height = 2.0
+	body.mesh = capsule
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.16, 0.08, 0.22)
+	material.emission_enabled = true
+	material.emission = Color(0.28, 0.04, 0.38)
+	material.emission_energy_multiplier = 0.7
+	body.material_override = material
+	body.position.y = 1.0
+	enemy.add_child(body)
+	var eye := MeshInstance3D.new()
+	var eye_mesh := SphereMesh.new()
+	eye_mesh.radius = 0.12
+	eye_mesh.height = 0.24
+	eye.mesh = eye_mesh
+	var eye_mat := StandardMaterial3D.new()
+	eye_mat.albedo_color = Color(1.0, 0.15, 0.25)
+	eye_mat.emission_enabled = true
+	eye_mat.emission = Color(1.0, 0.05, 0.12)
+	eye.material_override = eye_mat
+	eye.position = Vector3(0, 1.25, -0.57)
+	enemy.add_child(eye)
+	add_child(enemy)
+
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -68,10 +104,21 @@ func _build_hud() -> void:
 	layer.add_child(panel)
 
 	status_label = Label.new()
-	status_label.text = "GOJO  |  Mission 1 : Exploration"
+	status_label.text = "GOJO  |  Mission 1 : Vaincre l'esprit maudit"
 	status_label.position = Vector2(24, 18)
-	status_label.add_theme_font_size_override("font_size", 22)
+	status_label.add_theme_font_size_override("font_size", 20)
 	panel.add_child(status_label)
+
+	var hp_title := Label.new()
+	hp_title.text = "VIE DE L'ESPRIT"
+	hp_title.position = Vector2(24, 52)
+	panel.add_child(hp_title)
+	enemy_bar = ProgressBar.new()
+	enemy_bar.position = Vector2(24, 78)
+	enemy_bar.size = Vector2(230, 18)
+	enemy_bar.max_value = 100
+	enemy_bar.value = enemy_health
+	panel.add_child(enemy_bar)
 
 	var directions := [
 		["↑", Vector2(100, -150), Vector2(0, 1)],
@@ -90,6 +137,15 @@ func _build_hud() -> void:
 		button.button_up.connect(_on_stop)
 		panel.add_child(button)
 
+	var attack := Button.new()
+	attack.text = "ATTAQUER"
+	attack.size = Vector2(130, 58)
+	attack.anchor_left = 1
+	attack.anchor_top = 1
+	attack.position = Vector2(-340, -82)
+	attack.pressed.connect(_on_attack)
+	panel.add_child(attack)
+
 	var technique := Button.new()
 	technique.text = "HOLLOW PURPLE"
 	technique.size = Vector2(170, 58)
@@ -107,11 +163,24 @@ func _on_stop() -> void:
 	if is_instance_valid(player):
 		player.set_virtual_move(Vector2.ZERO)
 
+func _on_attack() -> void:
+	if not attack_ready or not is_instance_valid(enemy) or not is_instance_valid(player):
+		return
+	if player.global_position.distance_to(enemy.global_position) > 4.5:
+		status_label.text = "Approche-toi de l'esprit maudit !"
+		return
+	attack_ready = false
+	_damage_enemy(20.0)
+	await get_tree().create_timer(0.45).timeout
+	attack_ready = true
+
 func _on_technique() -> void:
 	if not technique_ready or not is_instance_valid(player):
 		return
 	technique_ready = false
-	status_label.text = "HOLLOW PURPLE : technique en démonstration"
+	status_label.text = "HOLLOW PURPLE : impact !"
+	if is_instance_valid(enemy) and player.global_position.distance_to(enemy.global_position) < 12.0:
+		_damage_enemy(50.0)
 	var orb := MeshInstance3D.new()
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.8
@@ -134,8 +203,20 @@ func _on_technique() -> void:
 	tween.tween_property(material, "albedo_color", Color(0.48, 0.12, 0.95, 0.0), 1.0)
 	tween.finished.connect(_finish_technique.bind(orb))
 
+func _damage_enemy(amount: float) -> void:
+	if not is_instance_valid(enemy):
+		return
+	enemy_health = maxf(0.0, enemy_health - amount)
+	enemy_bar.value = enemy_health
+	if enemy_health <= 0.0:
+		enemy.queue_free()
+		status_label.text = "MISSION TERMINEE : esprit maudit vaincu !"
+	else:
+		status_label.text = "Esprit maudit touche ! Il lui reste %d%% de vie." % int(enemy_health)
+
 func _finish_technique(orb: Node) -> void:
 	if is_instance_valid(orb):
 		orb.queue_free()
 	technique_ready = true
-	status_label.text = "GOJO  |  Mission 1 : Exploration"
+	if is_instance_valid(enemy):
+		status_label.text = "GOJO  |  Continue le combat"
