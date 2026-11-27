@@ -86,9 +86,9 @@ func _build_world() -> void:
 			add_child(building)
 
 func _spawn_enemy(spawn_position: Vector3) -> void:
-	var spirit := Node3D.new()
-	spirit.name = "Fleau"
-	spirit.position = spawn_position
+	var fleau := Node3D.new()
+	fleau.name = "Fleau"
+	fleau.position = spawn_position
 	var body := MeshInstance3D.new()
 	var capsule := CapsuleMesh.new()
 	capsule.radius = 0.65
@@ -101,7 +101,23 @@ func _spawn_enemy(spawn_position: Vector3) -> void:
 	material.emission_energy_multiplier = 0.7
 	body.material_override = material
 	body.position.y = 1.0
-	spirit.add_child(body)
+	fleau.add_child(body)
+	# Deux cornes stylisees pour distinguer les fleaux
+	for side in [-1.0, 1.0]:
+		var horn := MeshInstance3D.new()
+		var horn_mesh := ConeMesh.new()
+		horn_mesh.top_radius = 0.0
+		horn_mesh.bottom_radius = 0.16
+		horn_mesh.height = 0.65
+		horn.mesh = horn_mesh
+		var horn_mat := StandardMaterial3D.new()
+		horn_mat.albedo_color = Color(0.10, 0.07, 0.12)
+		horn_mat.emission_enabled = true
+		horn_mat.emission = Color(0.22, 0.03, 0.30)
+		horn.material_override = horn_mat
+		horn.position = Vector3(side * 0.38, 2.05, 0.0)
+		horn.rotation_degrees.z = side * -18.0
+		fleau.add_child(horn)
 	var eye := MeshInstance3D.new()
 	var eye_mesh := SphereMesh.new()
 	eye_mesh.radius = 0.12
@@ -113,10 +129,10 @@ func _spawn_enemy(spawn_position: Vector3) -> void:
 	eye_mat.emission = Color(1.0, 0.05, 0.12)
 	eye.material_override = eye_mat
 	eye.position = Vector3(0, 1.25, -0.57)
-	spirit.add_child(eye)
-	add_child(spirit)
-	enemies.append(spirit)
-	enemy_healths[spirit] = 100.0
+	fleau.add_child(eye)
+	add_child(fleau)
+	enemies.append(fleau)
+	enemy_healths[fleau] = 100.0
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
