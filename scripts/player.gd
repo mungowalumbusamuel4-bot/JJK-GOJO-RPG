@@ -22,7 +22,8 @@ func _ready() -> void:
 	coat.mesh = coat_mesh
 	coat.position.y = 0.95
 	var coat_mat := StandardMaterial3D.new()
-	coat_mat.albedo_color = Color(0.12, 0.16, 0.25)
+	coat_mat.albedo_color = Color(0.035, 0.055, 0.11)
+	coat_mat.roughness = 0.72
 	coat.material_override = coat_mat
 	add_child(coat)
 
@@ -44,9 +45,22 @@ func _ready() -> void:
 	hair.mesh = hair_mesh
 	hair.position = Vector3(0, 2.18, 0.02)
 	var hair_mat := StandardMaterial3D.new()
-	hair_mat.albedo_color = Color(0.78, 0.86, 0.98)
+	hair_mat.albedo_color = Color(0.88, 0.93, 1.0)
+	hair_mat.roughness = 0.55
 	hair.material_override = hair_mat
 	add_child(hair)
+	# Meches de cheveux blanches pour une silhouette plus proche de Gojo.
+	for spike_index in range(5):
+		var spike := MeshInstance3D.new()
+		var spike_mesh := ConeMesh.new()
+		spike_mesh.top_radius = 0.015
+		spike_mesh.bottom_radius = 0.105
+		spike_mesh.height = 0.38
+		spike.mesh = spike_mesh
+		spike.material_override = hair_mat
+		spike.position = Vector3((float(spike_index) - 2.0) * 0.105, 2.42, 0.02)
+		spike.rotation_degrees.z = (float(spike_index) - 2.0) * 13.0
+		add_child(spike)
 
 	var blindfold := MeshInstance3D.new()
 	var blindfold_mesh := BoxMesh.new()
