@@ -6,16 +6,25 @@ var gravity := 20.0
 var camera_pivot: Node3D
 
 func _ready() -> void:
-	var body := MeshInstance3D.new()
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.42
-	capsule.height = 1.8
-	body.mesh = capsule
-	body.position.y = 0.9
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.82, 0.86, 0.96)
-	body.material_override = material
-	add_child(body)
+	# Collision physique : le personnage ne traverse plus le sol.
+	var collision := CollisionShape3D.new()
+	var capsule_shape := CapsuleShape3D.new()
+	capsule_shape.radius = 0.38
+	capsule_shape.height = 1.8
+	collision.shape = capsule_shape
+	collision.position.y = 0.9
+	add_child(collision)
+
+	# Corps et tenue provisoires de Gojo.
+	var coat := MeshInstance3D.new()
+	var coat_mesh := BoxMesh.new()
+	coat_mesh.size = Vector3(0.82, 1.05, 0.48)
+	coat.mesh = coat_mesh
+	coat.position.y = 0.95
+	var coat_mat := StandardMaterial3D.new()
+	coat_mat.albedo_color = Color(0.12, 0.16, 0.25)
+	coat.material_override = coat_mat
+	add_child(coat)
 
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
@@ -23,8 +32,31 @@ func _ready() -> void:
 	head_mesh.height = 0.6
 	head.mesh = head_mesh
 	head.position = Vector3(0, 1.95, 0)
-	head.material_override = material
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color(0.82, 0.68, 0.58)
+	head.material_override = skin
 	add_child(head)
+
+	var hair := MeshInstance3D.new()
+	var hair_mesh := SphereMesh.new()
+	hair_mesh.radius = 0.32
+	hair_mesh.height = 0.48
+	hair.mesh = hair_mesh
+	hair.position = Vector3(0, 2.18, 0.02)
+	var hair_mat := StandardMaterial3D.new()
+	hair_mat.albedo_color = Color(0.78, 0.86, 0.98)
+	hair.material_override = hair_mat
+	add_child(hair)
+
+	var blindfold := MeshInstance3D.new()
+	var blindfold_mesh := BoxMesh.new()
+	blindfold_mesh.size = Vector3(0.58, 0.14, 0.12)
+	blindfold.mesh = blindfold_mesh
+	blindfold.position = Vector3(0, 1.98, -0.265)
+	var blindfold_mat := StandardMaterial3D.new()
+	blindfold_mat.albedo_color = Color(0.035, 0.045, 0.075)
+	blindfold.material_override = blindfold_mat
+	add_child(blindfold)
 
 	camera_pivot = Node3D.new()
 	camera_pivot.position = Vector3(0, 1.6, 0)
