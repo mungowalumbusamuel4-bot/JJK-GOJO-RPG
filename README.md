@@ -23,7 +23,7 @@ Projet fan en cours de conception, développé avec Godot 4. Utiliser uniquement
 - Souris : orienter la caméra (cliquer dans la fenêtre pour capturer la souris).
 - Espace : sauter.
 - Maj : courir.
-- E : esquiver.
+- E : esquiver.\n- F : attaque de base (les objets ciblés doivent appartenir au groupe `combat_targets` et utiliser `combat_target.gd`).
 - Sur Android : utiliser les boutons tactiles affichés; glisser dans la partie supérieure droite pour orienter la caméra.
 
 ## État
