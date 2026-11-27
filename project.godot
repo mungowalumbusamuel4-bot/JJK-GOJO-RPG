@@ -1,16 +1,18 @@
-; JJK GOJO RPG - Godot 4
+; JJK Open World RPG — base propre
 config_version=5
 
 [application]
-config/name="JJK GOJO RPG"
+config/name="JJK Open World RPG"
 run/main_scene="res://scenes/main.tscn"
 
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
-window/handheld/orientation=1
+window/handheld/orientation=0
+window/stretch/mode="canvas_items"
 
 [rendering]
-renderer/rendering_method="mobile"
-renderer/rendering_method.mobile="mobile"
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.035, 0.045, 0.075, 1)

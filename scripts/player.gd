@@ -1,111 +1,109 @@
 extends CharacterBody3D
 
-var virtual_move := Vector2.ZERO
-var speed := 7.0
-var gravity := 20.0
-var camera_pivot: Node3D
+@export var walk_speed: float = 5.5
+@export var run_speed: float = 8.5
+@export var jump_velocity: float = 6.5
+@export var dodge_speed: float = 13.0
+@export var acceleration: float = 24.0
+@export var look_sensitivity: float = 0.004
+
+@onready var camera_pivot: Node3D = $CameraPivot
+
+var gravity: float = float(ProjectSettings.get_setting("physics/3d/default_gravity"))
+var dodge_timer: float = 0.0
+var touch_look_index: int = -1
+
 
 func _ready() -> void:
-	# Collision physique : le personnage ne traverse plus le sol.
-	var collision := CollisionShape3D.new()
-	var capsule_shape := CapsuleShape3D.new()
-	capsule_shape.radius = 0.38
-	capsule_shape.height = 1.8
-	collision.shape = capsule_shape
-	collision.position.y = 0.9
-	add_child(collision)
+	_setup_input_actions()
 
-	# Corps et tenue provisoires de Gojo.
-	var coat := MeshInstance3D.new()
-	var coat_mesh := BoxMesh.new()
-	coat_mesh.size = Vector3(0.82, 1.05, 0.48)
-	coat.mesh = coat_mesh
-	coat.position.y = 0.95
-	var coat_mat := StandardMaterial3D.new()
-	coat_mat.albedo_color = Color(0.035, 0.055, 0.11)
-	coat_mat.roughness = 0.72
-	coat.material_override = coat_mat
-	add_child(coat)
-
-	var head := MeshInstance3D.new()
-	var head_mesh := SphereMesh.new()
-	head_mesh.radius = 0.3
-	head_mesh.height = 0.6
-	head.mesh = head_mesh
-	head.position = Vector3(0, 1.95, 0)
-	var skin := StandardMaterial3D.new()
-	skin.albedo_color = Color(0.82, 0.68, 0.58)
-	head.material_override = skin
-	add_child(head)
-
-	var hair := MeshInstance3D.new()
-	var hair_mesh := SphereMesh.new()
-	hair_mesh.radius = 0.32
-	hair_mesh.height = 0.48
-	hair.mesh = hair_mesh
-	hair.position = Vector3(0, 2.18, 0.02)
-	var hair_mat := StandardMaterial3D.new()
-	hair_mat.albedo_color = Color(0.88, 0.93, 1.0)
-	hair_mat.roughness = 0.55
-	hair.material_override = hair_mat
-	add_child(hair)
-	# Meches de cheveux blanches pour une silhouette plus proche de Gojo.
-	for spike_index in range(5):
-		var spike := MeshInstance3D.new()
-		var spike_mesh := ConeMesh.new()
-		spike_mesh.top_radius = 0.015
-		spike_mesh.bottom_radius = 0.105
-		spike_mesh.height = 0.38
-		spike.mesh = spike_mesh
-		spike.material_override = hair_mat
-		spike.position = Vector3((float(spike_index) - 2.0) * 0.105, 2.42, 0.02)
-		spike.rotation_degrees.z = (float(spike_index) - 2.0) * 13.0
-		add_child(spike)
-
-	var blindfold := MeshInstance3D.new()
-	var blindfold_mesh := BoxMesh.new()
-	blindfold_mesh.size = Vector3(0.58, 0.14, 0.12)
-	blindfold.mesh = blindfold_mesh
-	blindfold.position = Vector3(0, 1.98, -0.265)
-	var blindfold_mat := StandardMaterial3D.new()
-	blindfold_mat.albedo_color = Color(0.035, 0.045, 0.075)
-	blindfold.material_override = blindfold_mat
-	add_child(blindfold)
-
-	camera_pivot = Node3D.new()
-	camera_pivot.position = Vector3(0, 1.6, 0)
-	add_child(camera_pivot)
-	var arm := SpringArm3D.new()
-	arm.spring_length = 5.5
-	camera_pivot.add_child(arm)
-	var camera := Camera3D.new()
-	camera.current = true
-	camera.fov = 70.0
-	arm.add_child(camera)
-
-func set_virtual_move(value: Vector2) -> void:
-	virtual_move = value
 
 func _physics_process(delta: float) -> void:
-	var keyboard := Vector2.ZERO
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): keyboard.x -= 1.0
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): keyboard.x += 1.0
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): keyboard.y += 1.0
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): keyboard.y -= 1.0
-
-	var move := virtual_move if virtual_move.length() > 0.1 else keyboard
-	move = move.normalized()
-	var direction := Vector3(move.x, 0, -move.y)
-	if direction.length() > 0.1:
-		velocity.x = direction.x * speed
-		velocity.z = direction.z * speed
-		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), delta * 8.0)
-	else:
-		velocity.x = move_toward(velocity.x, 0, speed * delta * 5.0)
-		velocity.z = move_toward(velocity.z, 0, speed * delta * 5.0)
-
 	if not is_on_floor():
 		velocity.y -= gravity * delta
+
+	var input_vector := Input.get_vector(
+		"move_left",
+		"move_right",
+		"move_forward",
+		"move_back"
+	)
+
+	var direction := camera_pivot.global_basis.x * input_vector.x
+	direction += camera_pivot.global_basis.z * input_vector.y
+	direction.y = 0.0
+	direction = direction.normalized()
+
+	if Input.is_action_just_pressed("jump") and is_on_floor():
+		velocity.y = jump_velocity
+
+	if Input.is_action_just_pressed("dodge") and dodge_timer <= 0.0:
+		var dodge_direction := direction
+		if dodge_direction.length_squared() < 0.01:
+			dodge_direction = -global_basis.z
+		dodge_timer = 0.22
+		velocity.x = dodge_direction.x * dodge_speed
+		velocity.z = dodge_direction.z * dodge_speed
+
+	if dodge_timer > 0.0:
+		dodge_timer = maxf(0.0, dodge_timer - delta)
 	else:
-		velocity.y = 0.0
+		var current_speed := run_speed if Input.is_action_pressed("sprint") else walk_speed
+		var target_velocity := direction * current_speed
+		velocity.x = move_toward(velocity.x, target_velocity.x, acceleration * delta)
+		velocity.z = move_toward(velocity.z, target_velocity.z, acceleration * delta)
+
+	if direction.length_squared() > 0.01:
+		var target_angle := atan2(-direction.x, -direction.z)
+		rotation.y = lerp_angle(rotation.y, target_angle, minf(1.0, delta * 10.0))
+
 	move_and_slide()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_rotate_camera(event.relative)
+	elif event is InputEventScreenTouch:
+		if event.pressed:
+			if event.position.x > get_viewport().get_visible_rect().size.x * 0.42 and event.position.y < get_viewport().get_visible_rect().size.y * 0.68:
+				touch_look_index = event.index
+		elif event.index == touch_look_index:
+			touch_look_index = -1
+	elif event is InputEventScreenDrag and event.index == touch_look_index:
+		_rotate_camera(event.relative)
+
+
+func _rotate_camera(relative_motion: Vector2) -> void:
+	camera_pivot.rotation.y -= relative_motion.x * look_sensitivity
+	camera_pivot.rotation.x = clampf(
+		camera_pivot.rotation.x - relative_motion.y * look_sensitivity,
+		deg_to_rad(-35.0),
+		deg_to_rad(25.0)
+	)
+
+
+func _setup_input_actions() -> void:
+	_add_key_action("move_forward", KEY_W)
+	_add_key_action("move_forward", KEY_Z)
+	_add_key_action("move_back", KEY_S)
+	_add_key_action("move_left", KEY_A)
+	_add_key_action("move_left", KEY_Q)
+	_add_key_action("move_right", KEY_D)
+	_add_key_action("jump", KEY_SPACE)
+	_add_key_action("sprint", KEY_SHIFT)
+	_add_key_action("dodge", KEY_E)
+
+
+func _add_key_action(action_name: StringName, key_code: Key) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	for existing_event in InputMap.action_get_events(action_name):
+		if existing_event is InputEventKey and existing_event.physical_keycode == key_code:
+			return
+	var key_event := InputEventKey.new()
+	key_event.physical_keycode = key_code
+	InputMap.action_add_event(action_name, key_event)
