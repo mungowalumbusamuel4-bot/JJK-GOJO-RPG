@@ -31,6 +31,7 @@ func _start_game(profile: Dictionary) -> void:
 	add_child(hud)
 	hud.update_progression(player_instance.level, player_instance.experience, player_instance._experience_to_next_level(), player_instance.skill_points)
 	player_instance.health_changed.connect(hud.update_player_health)
+	hud.update_player_health(player_instance.health, player_instance.MAX_HEALTH)
 	_apply_graphics_quality("low")
 	_spawn_final_boss(hud)
 
@@ -38,7 +39,7 @@ func _spawn_final_boss(hud: Node) -> void:
 	var boss := CharacterBody3D.new()
 	boss.name = "FinalCurseBoss"
 	boss.set_script(FINAL_BOSS_SCRIPT)
-	boss.position = Vector3(0.0, 2.2, -38.0)
+	boss.position = Vector3(35.0, 2.2, -25.0)
 	var visual := MeshInstance3D.new()
 	visual.name = "Visual"
 	var mesh := CapsuleMesh.new()
