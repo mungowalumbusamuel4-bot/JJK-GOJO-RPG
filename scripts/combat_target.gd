@@ -8,12 +8,15 @@ var health: float
 var _flash_timer: float = 0.0
 var _original_color: Color = Color.WHITE
 var _mesh: MeshInstance3D
+var _collision: CollisionShape3D
+var _respawn_timer: float = 0.0
 
 
 func _ready() -> void:
 	health = max_health
 	add_to_group("combat_targets")
 	_mesh = find_child("Visual", true, false) as MeshInstance3D
+	_collision = find_child("CollisionShape3D", true, false) as CollisionShape3D
 	if _mesh and _mesh.material_override is StandardMaterial3D:
 		_original_color = (_mesh.material_override as StandardMaterial3D).albedo_color
 
@@ -26,7 +29,10 @@ func receive_hit(amount: float, _source: Node3D = null) -> void:
 	if health <= 0.0:
 		if _source != null and _source.has_method("add_experience"):
 			_source.add_experience(50)
-		queue_free()
+		_respawn_timer = 3.0
+		visible = false
+		if _collision:
+			_collision.set_deferred("disabled", true)
 
 
 func receive_technique(amount: float, technique: String, source: Node3D = null) -> void:
@@ -40,6 +46,16 @@ func receive_technique(amount: float, technique: String, source: Node3D = null) 
 
 
 func _process(delta: float) -> void:
+	if _respawn_timer > 0.0:
+		_respawn_timer = maxf(0.0, _respawn_timer - delta)
+		if _respawn_timer <= 0.0:
+			health = max_health
+			visible = true
+			if _collision:
+				_collision.set_deferred("disabled", false)
+			if _mesh and _mesh.material_override is StandardMaterial3D:
+				(_mesh.material_override as StandardMaterial3D).albedo_color = _original_color
+		return
 	if _flash_timer > 0.0:
 		_flash_timer = maxf(0.0, _flash_timer - delta)
 		if _mesh and _mesh.material_override is StandardMaterial3D:
