@@ -3,6 +3,7 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player.tscn")
 const MOBILE_HUD_SCRIPT = preload("res://scripts/mobile_hud.gd")
 const CHARACTER_CREATOR_SCRIPT = preload("res://scripts/character_creator.gd")
 const COMBAT_TARGET_SCRIPT = preload("res://scripts/combat_target.gd")
+const FINAL_BOSS_SCRIPT = preload("res://scripts/final_boss.gd")
 var player_instance: CharacterBody3D
 var sun_light: DirectionalLight3D
 var world_environment: WorldEnvironment
@@ -29,7 +30,42 @@ func _start_game(profile: Dictionary) -> void:
 	player_instance.progression_changed.connect(hud.update_progression)
 	add_child(hud)
 	hud.update_progression(player_instance.level, player_instance.experience, player_instance._experience_to_next_level(), player_instance.skill_points)
+	player_instance.health_changed.connect(hud.update_player_health)
 	_apply_graphics_quality("low")
+	_spawn_final_boss(hud)
+
+func _spawn_final_boss(hud: Node) -> void:
+	var boss := CharacterBody3D.new()
+	boss.name = "FinalCurseBoss"
+	boss.set_script(FINAL_BOSS_SCRIPT)
+	boss.position = Vector3(0.0, 2.2, -38.0)
+	var visual := MeshInstance3D.new()
+	visual.name = "Visual"
+	var mesh := CapsuleMesh.new()
+	mesh.radius = 1.35
+	mesh.height = 4.4
+	visual.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(0.30, 0.055, 0.20)
+	material.roughness = 0.8
+	visual.material_override = material
+	boss.add_child(visual)
+	var collision := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = 1.35
+	shape.height = 4.4
+	collision.shape = shape
+	boss.add_child(collision)
+	var title := Label3D.new()
+	title.text = "FLÉAU FINAL — ROI DES OMBRES"
+	title.position = Vector3(0.0, 3.2, 0.0)
+	title.font_size = 32
+	title.modulate = Color(1.0, 0.72, 0.82)
+	boss.add_child(title)
+	boss.set_target(player_instance)
+	boss.health_changed.connect(hud.update_boss_health)
+	boss.boss_defeated.connect(hud.show_boss_defeated)
+	add_child(boss)
 
 func _apply_graphics_quality(quality: String) -> void:
 	# Profils simples : les ombres sont la principale option coûteuse exposée ici.
