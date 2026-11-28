@@ -20,9 +20,42 @@ var blue_cooldown: float = 0.0
 var red_cooldown: float = 0.0
 var purple_cooldown: float = 0.0
 
+signal progression_changed(level: int, experience: int, required_experience: int, skill_points: int)
+var level: int = 1
+var experience: int = 0
+var skill_points: int = 0
+const MAX_LEVEL: int = 100
+
 
 func _ready() -> void:
 	_setup_input_actions()
+	_emit_progression()
+
+
+func add_experience(amount: int) -> void:
+	if amount <= 0 or level >= MAX_LEVEL:
+		return
+	experience += amount
+	while level < MAX_LEVEL and experience >= _experience_to_next_level():
+		experience -= _experience_to_next_level()
+		level += 1
+		skill_points += 1
+		# Petite progression automatique des attributs de base.
+		attack_damage += 1.0
+		walk_speed += 0.03
+		run_speed += 0.04
+	if level >= MAX_LEVEL:
+		experience = 0
+	_emit_progression()
+
+
+func _experience_to_next_level() -> int:
+	return level * 100
+
+
+func _emit_progression() -> void:
+	var needed := _experience_to_next_level() if level < MAX_LEVEL else 0
+	progression_changed.emit(level, experience, needed, skill_points)
 
 
 func apply_character_profile(profile: Dictionary) -> void:
