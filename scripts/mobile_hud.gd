@@ -27,15 +27,19 @@ func _build_controls() -> void:
 	_add_action_button("SAUT", "jump", Vector2(-166, -150), "jump")
 	_add_action_button("ESQ", "dodge", Vector2(-110, -218), "dodge")
 	_add_action_button("COURSE", "sprint", Vector2(-110, -82), "sprint")
+	_add_action_button("ATTAQUE", "attack", Vector2(-60, -278), "attack")
+	_add_action_button("BLEU", "technique_blue", Vector2(-170, -222), "blue")
+	_add_action_button("ROUGE", "technique_red", Vector2(-115, -222), "red")
+	_add_action_button("VIOLET", "technique_purple", Vector2(-60, -222), "purple")
 
 
 func _add_action_button(label_text: String, action_name: StringName, offset: Vector2, button_id: String) -> void:
 	var button := Button.new()
 	button.name = "Touch_" + button_id
 	button.text = label_text
-	button.custom_minimum_size = Vector2(48, 48)
+	button.custom_minimum_size = Vector2(54, 54)
 	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_size_override("font_size", 14)
+	button.add_theme_font_size_override("font_size", 12)
 
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.035, 0.055, 0.095, 0.78)
@@ -60,7 +64,7 @@ func _position_button(button: Button) -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
 	var offset: Vector2 = button.get_meta("layout_offset")
 	var is_right_side: bool = button.get_meta("right_side")
-	var button_size := Vector2(48, 48)
+	var button_size := Vector2(54, 54)
 
 	if is_right_side:
 		button.position = Vector2(viewport_size.x + offset.x, viewport_size.y + offset.y)
