@@ -5,12 +5,22 @@ Projet fan en cours de conception, développé avec Godot 4. Utiliser uniquement
 ## Première base technique
 - Prototype 3D à la troisième personne.
 - Écran de création : nom, genre, grade initial et couleur provisoire de tenue.
-- Le profil choisi est transmis au personnage au lancement de la partie.
 - Personnage provisoire représenté par une capsule (le modèle 3D final reste à créer).
 - Déplacement, course, saut et esquive.
 - Caméra derrière le personnage, contrôle à la souris ou par glissement tactile.
 - Commandes tactiles à l'écran.
 - Petite zone urbaine de test construite avec des formes provisoires.
+- Attaque de base et techniques provisoires Bleu, Rouge et Violet contre une cible d'entraînement.
+
+## Réglages pour téléphones modestes
+- Rendu Godot Mobile en mode Compatibility (OpenGL).
+- Résolution de base 960 × 540 avec mise à l'échelle de l'interface.
+- Anti-crénelage 3D désactivé.
+- Ombres dynamiques désactivées dans la scène de test.
+- Physique réglée à 30 mises à jour par seconde pour réduire la charge.
+- Boutons tactiles compacts et repositionnés selon la taille de l'écran.
+
+Ces réglages visent les appareils Android d'entrée de gamme, notamment l'itel A18s, mais les performances réelles doivent être mesurées sur l'appareil. Ils ne garantissent pas encore un fonctionnement fluide.
 
 ## Ouvrir le projet
 1. Installer Godot 4.
@@ -21,14 +31,15 @@ Projet fan en cours de conception, développé avec Godot 4. Utiliser uniquement
 ## Commandes
 - ZQSD ou WASD : déplacement.
 - Souris : orienter la caméra (cliquer dans la fenêtre pour capturer la souris).
+- Sur Android : glisser dans la partie supérieure droite pour orienter la caméra.
 - Espace : sauter.
 - Maj : courir.
-- E : esquiver.\n- F : attaque de base.
-- 1 : Bleu (délai de recharge 5 s).
-- 2 : Rouge (délai de recharge 8 s).
-- 3 : Violet (délai de recharge 18 s).
-- Les techniques touchent les objets du groupe `combat_targets` qui utilisent `combat_target.gd`.
-- Sur Android : utiliser les boutons tactiles affichés pour se déplacer, sauter, esquiver, courir, attaquer et lancer Bleu, Rouge ou Violet; glisser dans la partie supérieure droite pour orienter la caméra.
+- E : esquiver.
+- F : attaque de base.
+- 1 : Bleu (recharge 5 s).
+- 2 : Rouge (recharge 8 s).
+- 3 : Violet (recharge 18 s).
+- Sur Android, utiliser les boutons tactiles affichés pour ces actions.
 
-## État
-Cette version est une fondation de prototype. Le modèle 3D personnalisable, les animations, les combats, les missions, la sauvegarde, le monde persistant et le multijoueur restent à développer et à tester. Aucun APK n'a encore été généré. Le projet n'a pas encore été exécuté dans l'éditeur Godot.
+## État et limites
+Cette version reste une fondation de prototype. Le modèle 3D personnalisable, les animations, les effets visuels définitifs, les missions, la sauvegarde, le monde persistant et le multijoueur restent à développer et à tester. Aucun APK n'a encore été généré. Le projet n'a pas encore été exécuté dans l'éditeur Godot ni testé sur un itel A18s.
