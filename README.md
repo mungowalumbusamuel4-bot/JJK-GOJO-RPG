@@ -62,3 +62,13 @@ Le choix est appliqué immédiatement à la lumière directionnelle de la scène
 - La progression augmente légèrement les dégâts de base et les vitesses de déplacement.
 - Le niveau, l'expérience et les points disponibles sont affichés dans l'interface.
 - La sauvegarde persistante et la dépense manuelle des points de compétence restent à développer.
+
+
+## Boss final — première version
+- Un boss final nommé provisoirement **Roi des Ombres** apparaît dans la zone de test.
+- Il possède 1 500 points de vie et poursuit le joueur.
+- À courte portée, il effectue une attaque qui retire 18 points de vie toutes les 2 secondes.
+- Le joueur possède 200 points de vie et revient à son point de départ après 3 secondes s'il est vaincu.
+- Les attaques et techniques existantes peuvent toucher le boss.
+- Le vaincre rapporte 1 000 EXP et affiche un message de victoire.
+- Cette première IA est volontairement simple ; les animations, les phases de combat et les effets spéciaux du boss restent à créer.
