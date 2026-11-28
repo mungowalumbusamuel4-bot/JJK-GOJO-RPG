@@ -26,7 +26,9 @@ func _start_game(profile: Dictionary) -> void:
 	player_instance.apply_character_profile(profile)
 	var hud = MOBILE_HUD_SCRIPT.new()
 	hud.quality_selected.connect(_apply_graphics_quality)
+	player_instance.progression_changed.connect(hud.update_progression)
 	add_child(hud)
+	hud.update_progression(player_instance.level, player_instance.experience, player_instance._experience_to_next_level(), player_instance.skill_points)
 	_apply_graphics_quality("low")
 
 func _apply_graphics_quality(quality: String) -> void:
