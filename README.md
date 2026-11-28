@@ -43,3 +43,12 @@ Ces réglages visent les appareils Android d'entrée de gamme, notamment l'itel 
 
 ## État et limites
 Cette version reste une fondation de prototype. Le modèle 3D personnalisable, les animations, les effets visuels définitifs, les missions, la sauvegarde, le monde persistant et le multijoueur restent à développer et à tester. Aucun APK n'a encore été généré. Le projet n'a pas encore été exécuté dans l'éditeur Godot ni testé sur un itel A18s.
+
+
+## Réglage de qualité graphique
+Après la création du personnage, le bouton **PARAMÈTRES** ouvre trois profils :
+- **Basse** : ombres désactivées et éclairage réduit. Profil initial conseillé pour les téléphones modestes.
+- **Moyenne** : ombres désactivées et éclairage standard.
+- **Haute** : ombres activées et éclairage renforcé.
+
+Le choix est appliqué immédiatement à la lumière directionnelle de la scène. Il n'est pas encore enregistré entre les sessions. Les profils sont intégrés au code, mais doivent être validés dans Godot puis sur un vrai téléphone. L'itel A18s n'a pas encore été testé.
