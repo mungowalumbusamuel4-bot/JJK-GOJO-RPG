@@ -1,5 +1,8 @@
 extends CanvasLayer
+signal quality_selected(quality: String)
+
 var ui_root: Control
+var settings_panel: PanelContainer
 
 func _ready() -> void:
 	ui_root = Control.new()
@@ -16,6 +19,16 @@ func _build_controls() -> void:
 	title.add_theme_font_size_override("font_size", 15)
 	title.add_theme_color_override("font_color", Color(0.9, 0.94, 1.0))
 	ui_root.add_child(title)
+
+	var settings_button := Button.new()
+	settings_button.text = "PARAMÈTRES"
+	settings_button.position = Vector2(12.0, 36.0)
+	settings_button.custom_minimum_size = Vector2(112.0, 34.0)
+	settings_button.focus_mode = Control.FOCUS_NONE
+	settings_button.pressed.connect(_toggle_settings)
+	ui_root.add_child(settings_button)
+	_build_settings_panel()
+
 	_add_action_button("↑", "move_forward", Vector2(64, -142), false)
 	_add_action_button("←", "move_left", Vector2(12, -92), false)
 	_add_action_button("→", "move_right", Vector2(116, -92), false)
@@ -27,6 +40,38 @@ func _build_controls() -> void:
 	_add_action_button("BLEU", "technique_blue", Vector2(-166, -88), true)
 	_add_action_button("ROUGE", "technique_red", Vector2(-112, -88), true)
 	_add_action_button("VIOLET", "technique_purple", Vector2(-58, -34), true)
+
+func _build_settings_panel() -> void:
+	settings_panel = PanelContainer.new()
+	settings_panel.position = Vector2(12.0, 76.0)
+	settings_panel.custom_minimum_size = Vector2(176.0, 0.0)
+	settings_panel.visible = false
+	settings_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 5)
+	settings_panel.add_child(column)
+	var heading := Label.new()
+	heading.text = "QUALITÉ GRAPHIQUE"
+	column.add_child(heading)
+	_add_quality_button(column, "BASSE (itel A18s)", "low")
+	_add_quality_button(column, "MOYENNE", "medium")
+	_add_quality_button(column, "HAUTE", "high")
+	ui_root.add_child(settings_panel)
+
+func _add_quality_button(parent: VBoxContainer, caption: String, quality: String) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(160.0, 34.0)
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(_choose_quality.bind(quality))
+	parent.add_child(button)
+
+func _toggle_settings() -> void:
+	settings_panel.visible = not settings_panel.visible
+
+func _choose_quality(quality: String) -> void:
+	quality_selected.emit(quality)
+	settings_panel.visible = false
 
 func _add_action_button(label_text: String, action_name: StringName, offset: Vector2, right_side: bool) -> void:
 	var button := Button.new()
@@ -65,7 +110,7 @@ func _position_button(button: Button) -> void:
 
 func _layout_controls() -> void:
 	for child in ui_root.get_children():
-		if child is Button:
+		if child is Button and child.has_meta("layout_offset"):
 			_position_button(child)
 
 func _press_action(action_name: StringName) -> void:
