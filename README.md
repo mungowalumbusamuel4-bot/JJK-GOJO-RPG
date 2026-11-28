@@ -52,3 +52,13 @@ Après la création du personnage, le bouton **PARAMÈTRES** ouvre trois profils
 - **Haute** : ombres activées et éclairage renforcé.
 
 Le choix est appliqué immédiatement à la lumière directionnelle de la scène. Il n'est pas encore enregistré entre les sessions. Les profils sont intégrés au code, mais doivent être validés dans Godot puis sur un vrai téléphone. L'itel A18s n'a pas encore été testé.
+
+
+## Progression (première implémentation)
+- Le personnage commence au niveau 1 et le niveau maximum est fixé à 100.
+- Vaincre la cible d'entraînement rapporte 50 points d'expérience.
+- Le seuil du niveau suivant augmente selon le niveau actuel (niveau × 100 EXP).
+- Chaque niveau gagné donne 1 point de compétence.
+- La progression augmente légèrement les dégâts de base et les vitesses de déplacement.
+- Le niveau, l'expérience et les points disponibles sont affichés dans l'interface.
+- La sauvegarde persistante et la dépense manuelle des points de compétence restent à développer.
