@@ -28,7 +28,7 @@ Projet fan en cours de conception, développé avec Godot 4. Utiliser uniquement
 - 2 : Rouge (délai de recharge 8 s).
 - 3 : Violet (délai de recharge 18 s).
 - Les techniques touchent les objets du groupe `combat_targets` qui utilisent `combat_target.gd`.
-- Sur Android : utiliser les boutons tactiles affichés; glisser dans la partie supérieure droite pour orienter la caméra.
+- Sur Android : utiliser les boutons tactiles affichés pour se déplacer, sauter, esquiver, courir, attaquer et lancer Bleu, Rouge ou Violet; glisser dans la partie supérieure droite pour orienter la caméra.
 
 ## État
 Cette version est une fondation de prototype. Le modèle 3D personnalisable, les animations, les combats, les missions, la sauvegarde, le monde persistant et le multijoueur restent à développer et à tester. Aucun APK n'a encore été généré. Le projet n'a pas encore été exécuté dans l'éditeur Godot.
