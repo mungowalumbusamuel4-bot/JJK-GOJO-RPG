@@ -3,6 +3,7 @@ signal quality_selected(quality: String)
 
 var ui_root: Control
 var settings_panel: PanelContainer
+var progression_label: Label
 
 func _ready() -> void:
 	ui_root = Control.new()
@@ -19,6 +20,11 @@ func _build_controls() -> void:
 	title.add_theme_font_size_override("font_size", 15)
 	title.add_theme_color_override("font_color", Color(0.9, 0.94, 1.0))
 	ui_root.add_child(title)
+	progression_label = Label.new()
+	progression_label.position = Vector2(140.0, 10.0)
+	progression_label.add_theme_font_size_override("font_size", 13)
+	progression_label.add_theme_color_override("font_color", Color(0.9, 0.94, 1.0))
+	ui_root.add_child(progression_label)
 
 	var settings_button := Button.new()
 	settings_button.text = "PARAMÈTRES"
@@ -40,6 +46,14 @@ func _build_controls() -> void:
 	_add_action_button("BLEU", "technique_blue", Vector2(-166, -88), true)
 	_add_action_button("ROUGE", "technique_red", Vector2(-112, -88), true)
 	_add_action_button("VIOLET", "technique_purple", Vector2(-58, -34), true)
+
+func update_progression(level: int, experience: int, required_experience: int, points: int) -> void:
+	if progression_label == null:
+		return
+	if required_experience > 0:
+		progression_label.text = "Niv. %d  EXP %d/%d  Points %d" % [level, experience, required_experience, points]
+	else:
+		progression_label.text = "Niv. MAX 100  Points %d" % points
 
 func _build_settings_panel() -> void:
 	settings_panel = PanelContainer.new()
