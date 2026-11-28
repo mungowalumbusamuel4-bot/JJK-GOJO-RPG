@@ -1,16 +1,13 @@
-; JJK Open World RPG — base propre
+; JJK Open World RPG — réglages de compatibilité mobile
 config_version=5
-
 [application]
 config/name="JJK Open World RPG"
 run/main_scene="res://scenes/main.tscn"
-
 [display]
-window/size/viewport_width=1280
-window/size/viewport_height=720
+window/size/viewport_width=960
+window/size/viewport_height=540
 window/handheld/orientation=0
 window/stretch/mode="canvas_items"
-
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
