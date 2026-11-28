@@ -1,7 +1,5 @@
 extends CanvasLayer
-
 var ui_root: Control
-
 
 func _ready() -> void:
 	ui_root = Control.new()
@@ -11,77 +9,67 @@ func _ready() -> void:
 	_build_controls()
 	get_viewport().size_changed.connect(_layout_controls)
 
-
 func _build_controls() -> void:
 	var title := Label.new()
-	title.text = "JJK RPG  •  PROTOTYPE"
-	title.position = Vector2(18.0, 16.0)
-	title.add_theme_font_size_override("font_size", 18)
+	title.text = "JJK RPG"
+	title.position = Vector2(12.0, 10.0)
+	title.add_theme_font_size_override("font_size", 15)
 	title.add_theme_color_override("font_color", Color(0.9, 0.94, 1.0))
 	ui_root.add_child(title)
+	_add_action_button("↑", "move_forward", Vector2(64, -142), false)
+	_add_action_button("←", "move_left", Vector2(12, -92), false)
+	_add_action_button("→", "move_right", Vector2(116, -92), false)
+	_add_action_button("↓", "move_back", Vector2(64, -42), false)
+	_add_action_button("SAUT", "jump", Vector2(-112, -142), true)
+	_add_action_button("ESQ", "dodge", Vector2(-58, -142), true)
+	_add_action_button("COURSE", "sprint", Vector2(-166, -142), true)
+	_add_action_button("ATTAQUE", "attack", Vector2(-58, -88), true)
+	_add_action_button("BLEU", "technique_blue", Vector2(-166, -88), true)
+	_add_action_button("ROUGE", "technique_red", Vector2(-112, -88), true)
+	_add_action_button("VIOLET", "technique_purple", Vector2(-58, -34), true)
 
-	_add_action_button("↑", "move_forward", Vector2(74, -166), "up")
-	_add_action_button("←", "move_left", Vector2(20, -112), "left")
-	_add_action_button("→", "move_right", Vector2(128, -112), "right")
-	_add_action_button("↓", "move_back", Vector2(74, -58), "down")
-	_add_action_button("SAUT", "jump", Vector2(-166, -150), "jump")
-	_add_action_button("ESQ", "dodge", Vector2(-110, -218), "dodge")
-	_add_action_button("COURSE", "sprint", Vector2(-110, -82), "sprint")
-	_add_action_button("ATTAQUE", "attack", Vector2(-60, -278), "attack")
-	_add_action_button("BLEU", "technique_blue", Vector2(-170, -222), "blue")
-	_add_action_button("ROUGE", "technique_red", Vector2(-115, -222), "red")
-	_add_action_button("VIOLET", "technique_purple", Vector2(-60, -222), "purple")
-
-
-func _add_action_button(label_text: String, action_name: StringName, offset: Vector2, button_id: String) -> void:
+func _add_action_button(label_text: String, action_name: StringName, offset: Vector2, right_side: bool) -> void:
 	var button := Button.new()
-	button.name = "Touch_" + button_id
+	button.name = "Touch_" + String(action_name)
 	button.text = label_text
-	button.custom_minimum_size = Vector2(54, 54)
+	button.custom_minimum_size = Vector2(48, 48)
 	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_size_override("font_size", 12)
-
+	button.add_theme_font_size_override("font_size", 10)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.035, 0.055, 0.095, 0.78)
+	style.bg_color = Color(0.035, 0.055, 0.095, 0.82)
 	style.border_color = Color(0.35, 0.62, 0.95, 0.9)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(12)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(9)
 	button.add_theme_stylebox_override("normal", style)
-
 	var pressed_style := style.duplicate() as StyleBoxFlat
 	pressed_style.bg_color = Color(0.12, 0.28, 0.55, 0.95)
 	button.add_theme_stylebox_override("pressed", pressed_style)
-
 	button.button_down.connect(_press_action.bind(action_name))
 	button.button_up.connect(_release_action.bind(action_name))
 	button.set_meta("layout_offset", offset)
-	button.set_meta("right_side", offset.x < 0.0)
+	button.set_meta("right_side", right_side)
 	ui_root.add_child(button)
 	_position_button(button)
-
 
 func _position_button(button: Button) -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
 	var offset: Vector2 = button.get_meta("layout_offset")
-	var is_right_side: bool = button.get_meta("right_side")
-	var button_size := Vector2(54, 54)
-
-	if is_right_side:
-		button.position = Vector2(viewport_size.x + offset.x, viewport_size.y + offset.y)
+	var right_side: bool = button.get_meta("right_side")
+	var scale_factor := minf(1.0, minf(viewport_size.x / 480.0, viewport_size.y / 700.0))
+	var button_size := Vector2(48.0, 48.0) * scale_factor
+	if right_side:
+		button.position = Vector2(viewport_size.x + offset.x * scale_factor, viewport_size.y + offset.y * scale_factor) - button_size
 	else:
-		button.position = Vector2(offset.x, viewport_size.y + offset.y)
+		button.position = Vector2(offset.x * scale_factor, viewport_size.y + offset.y * scale_factor) - Vector2(0.0, button_size.y)
 	button.size = button_size
-
 
 func _layout_controls() -> void:
 	for child in ui_root.get_children():
 		if child is Button:
 			_position_button(child)
 
-
 func _press_action(action_name: StringName) -> void:
 	Input.action_press(action_name)
-
 
 func _release_action(action_name: StringName) -> void:
 	Input.action_release(action_name)
