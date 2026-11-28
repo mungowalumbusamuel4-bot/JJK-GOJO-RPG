@@ -25,11 +25,29 @@ var level: int = 1
 var experience: int = 0
 var skill_points: int = 0
 const MAX_LEVEL: int = 100
+const MAX_HEALTH: float = 200.0
+var health: float = MAX_HEALTH
+var respawn_timer: float = 0.0
+var spawn_position: Vector3 = Vector3.ZERO
+signal health_changed(current: float, maximum: float)
 
 
 func _ready() -> void:
 	_setup_input_actions()
+	spawn_position = global_position
 	_emit_progression()
+	health_changed.emit(health, MAX_HEALTH)
+
+
+
+func take_damage(amount: float) -> void:
+	if amount <= 0.0 or health <= 0.0:
+		return
+	health = maxf(0.0, health - amount)
+	health_changed.emit(health, MAX_HEALTH)
+	if health <= 0.0:
+		respawn_timer = 3.0
+		velocity = Vector3.ZERO
 
 
 func add_experience(amount: int) -> void:
@@ -74,6 +92,14 @@ func apply_character_profile(profile: Dictionary) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if respawn_timer > 0.0:
+		respawn_timer = maxf(0.0, respawn_timer - delta)
+		if respawn_timer <= 0.0:
+			health = MAX_HEALTH
+			global_position = spawn_position
+			velocity = Vector3.ZERO
+			health_changed.emit(health, MAX_HEALTH)
+		return
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
 	blue_cooldown = maxf(0.0, blue_cooldown - delta)
 	red_cooldown = maxf(0.0, red_cooldown - delta)
