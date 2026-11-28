@@ -24,6 +24,8 @@ func receive_hit(amount: float, _source: Node3D = null) -> void:
 	health = maxf(0.0, health - amount)
 	_flash_timer = hit_flash_time
 	if health <= 0.0:
+		if _source != null and _source.has_method("add_experience"):
+			_source.add_experience(50)
 		queue_free()
 
 
