@@ -4,6 +4,8 @@ signal quality_selected(quality: String)
 var ui_root: Control
 var settings_panel: PanelContainer
 var progression_label: Label
+var health_label: Label
+var boss_health_label: Label
 
 func _ready() -> void:
 	ui_root = Control.new()
@@ -25,6 +27,17 @@ func _build_controls() -> void:
 	progression_label.add_theme_font_size_override("font_size", 13)
 	progression_label.add_theme_color_override("font_color", Color(0.9, 0.94, 1.0))
 	ui_root.add_child(progression_label)
+	health_label = Label.new()
+	health_label.position = Vector2(12.0, 60.0)
+	health_label.add_theme_font_size_override("font_size", 13)
+	health_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.78))
+	ui_root.add_child(health_label)
+	boss_health_label = Label.new()
+	boss_health_label.position = Vector2(12.0, 82.0)
+	boss_health_label.add_theme_font_size_override("font_size", 14)
+	boss_health_label.add_theme_color_override("font_color", Color(1.0, 0.65, 0.78))
+	boss_health_label.visible = false
+	ui_root.add_child(boss_health_label)
 
 	var settings_button := Button.new()
 	settings_button.text = "PARAMÈTRES"
@@ -46,6 +59,19 @@ func _build_controls() -> void:
 	_add_action_button("BLEU", "technique_blue", Vector2(-166, -88), true)
 	_add_action_button("ROUGE", "technique_red", Vector2(-112, -88), true)
 	_add_action_button("VIOLET", "technique_purple", Vector2(-58, -34), true)
+
+func update_player_health(current: float, maximum: float) -> void:
+	if health_label:
+		health_label.text = "VIE : %d / %d" % [roundi(current), roundi(maximum)]
+
+func update_boss_health(current: float, maximum: float) -> void:
+	if boss_health_label:
+		boss_health_label.visible = true
+		boss_health_label.text = "BOSS FINAL : %d / %d PV" % [roundi(current), roundi(maximum)]
+
+func show_boss_defeated() -> void:
+	if boss_health_label:
+		boss_health_label.text = "BOSS FINAL VAINCU — +1000 EXP"
 
 func update_progression(level: int, experience: int, required_experience: int, points: int) -> void:
 	if progression_label == null:
