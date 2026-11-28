@@ -6,6 +6,8 @@ extends CharacterBody3D
 @export var dodge_speed: float = 13.0
 @export var acceleration: float = 24.0
 @export var look_sensitivity: float = 0.004
+@export var attack_damage: float = 25.0
+@export var attack_range: float = 4.5
 
 @onready var camera_pivot: Node3D = $CameraPivot
 
@@ -14,9 +16,9 @@ var dodge_timer: float = 0.0
 var touch_look_index: int = -1
 var character_profile: Dictionary = {}
 var attack_cooldown: float = 0.0
-var technique_cooldowns := {"blue": 0.0, "red": 0.0, "purple": 0.0}
-@export var attack_damage: float = 25.0
-@export var attack_range: float = 4.5
+var blue_cooldown: float = 0.0
+var red_cooldown: float = 0.0
+var purple_cooldown: float = 0.0
 
 
 func _ready() -> void:
@@ -25,7 +27,6 @@ func _ready() -> void:
 
 func apply_character_profile(profile: Dictionary) -> void:
 	character_profile = profile.duplicate(true)
-
 	var outfit_colors := {
 		"Bleu": Color(0.16, 0.38, 0.82),
 		"Rouge": Color(0.72, 0.16, 0.20),
@@ -41,8 +42,10 @@ func apply_character_profile(profile: Dictionary) -> void:
 
 func _physics_process(delta: float) -> void:
 	attack_cooldown = maxf(0.0, attack_cooldown - delta)
-	for technique in technique_cooldowns.keys():
-		technique_cooldowns[technique] = maxf(0.0, float(technique_cooldowns[technique]) - delta)
+	blue_cooldown = maxf(0.0, blue_cooldown - delta)
+	red_cooldown = maxf(0.0, red_cooldown - delta)
+	purple_cooldown = maxf(0.0, purple_cooldown - delta)
+
 	if Input.is_action_just_pressed("attack") and attack_cooldown <= 0.0:
 		_perform_attack()
 	if Input.is_action_just_pressed("technique_blue"):
@@ -51,16 +54,11 @@ func _physics_process(delta: float) -> void:
 		_use_gojo_technique("red")
 	if Input.is_action_just_pressed("technique_purple"):
 		_use_gojo_technique("purple")
+
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
-	var input_vector := Input.get_vector(
-		"move_left",
-		"move_right",
-		"move_forward",
-		"move_back"
-	)
-
+	var input_vector := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := camera_pivot.global_basis.x * input_vector.x
 	direction += camera_pivot.global_basis.z * input_vector.y
 	direction.y = 0.0
@@ -88,7 +86,6 @@ func _physics_process(delta: float) -> void:
 	if direction.length_squared() > 0.01:
 		var target_angle := atan2(-direction.x, -direction.z)
 		rotation.y = lerp_angle(rotation.y, target_angle, minf(1.0, delta * 10.0))
-
 	move_and_slide()
 
 
@@ -100,8 +97,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_rotate_camera(event.relative)
 	elif event is InputEventScreenTouch:
+		var screen_size := get_viewport().get_visible_rect().size
 		if event.pressed:
-			if event.position.x > get_viewport().get_visible_rect().size.x * 0.42 and event.position.y < get_viewport().get_visible_rect().size.y * 0.68:
+			# La zone de regard reste au-dessus des boutons tactiles à droite.
+			if event.position.x > screen_size.x * 0.52 and event.position.y < screen_size.y * 0.62:
 				touch_look_index = event.index
 		elif event.index == touch_look_index:
 			touch_look_index = -1
@@ -127,12 +126,25 @@ func _perform_attack() -> void:
 
 
 func _use_gojo_technique(technique: String) -> void:
-	if float(technique_cooldowns.get(technique, 0.0)) > 0.0:
+	var cooldown := 0.0
+	match technique:
+		"blue":
+			cooldown = blue_cooldown
+		"red":
+			cooldown = red_cooldown
+		"purple":
+			cooldown = purple_cooldown
+	if cooldown > 0.0:
 		return
-	var cooldowns := {"blue": 5.0, "red": 8.0, "purple": 18.0}
 	var damages := {"blue": 40.0, "red": 65.0, "purple": 100.0}
 	var ranges := {"blue": 10.0, "red": 8.0, "purple": 14.0}
-	technique_cooldowns[technique] = cooldowns[technique]
+	match technique:
+		"blue":
+			blue_cooldown = 5.0
+		"red":
+			red_cooldown = 8.0
+		"purple":
+			purple_cooldown = 18.0
 	_apply_technique_hit(technique, damages[technique], ranges[technique])
 
 
@@ -154,11 +166,7 @@ func _apply_technique_hit(technique: String, damage: float, range_value: float) 
 
 func _rotate_camera(relative_motion: Vector2) -> void:
 	camera_pivot.rotation.y -= relative_motion.x * look_sensitivity
-	camera_pivot.rotation.x = clampf(
-		camera_pivot.rotation.x - relative_motion.y * look_sensitivity,
-		deg_to_rad(-35.0),
-		deg_to_rad(25.0)
-	)
+	camera_pivot.rotation.x = clampf(camera_pivot.rotation.x - relative_motion.y * look_sensitivity, deg_to_rad(-35.0), deg_to_rad(25.0))
 
 
 func _setup_input_actions() -> void:
