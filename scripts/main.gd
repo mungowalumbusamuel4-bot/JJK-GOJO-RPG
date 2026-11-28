@@ -4,6 +4,8 @@ const MOBILE_HUD_SCRIPT = preload("res://scripts/mobile_hud.gd")
 const CHARACTER_CREATOR_SCRIPT = preload("res://scripts/character_creator.gd")
 const COMBAT_TARGET_SCRIPT = preload("res://scripts/combat_target.gd")
 var player_instance: CharacterBody3D
+var sun_light: DirectionalLight3D
+var world_environment: WorldEnvironment
 
 func _ready() -> void:
 	_create_environment()
@@ -22,11 +24,32 @@ func _start_game(profile: Dictionary) -> void:
 	player_instance.position = Vector3(0.0, 0.05, 7.0)
 	add_child(player_instance)
 	player_instance.apply_character_profile(profile)
-	add_child(MOBILE_HUD_SCRIPT.new())
+	var hud = MOBILE_HUD_SCRIPT.new()
+	hud.quality_selected.connect(_apply_graphics_quality)
+	add_child(hud)
+	_apply_graphics_quality("low")
+
+func _apply_graphics_quality(quality: String) -> void:
+	# Profils simples : les ombres sont la principale option coûteuse exposée ici.
+	if sun_light == null:
+		return
+	match quality:
+		"low":
+			sun_light.shadow_enabled = false
+			sun_light.light_energy = 0.72
+		"medium":
+			sun_light.shadow_enabled = false
+			sun_light.light_energy = 0.9
+		"high":
+			sun_light.shadow_enabled = true
+			sun_light.light_energy = 1.0
+		_:
+			sun_light.shadow_enabled = false
+			sun_light.light_energy = 0.72
 
 # Éclairage simple pour limiter le coût graphique sur les téléphones modestes.
 func _create_environment() -> void:
-	var world_environment := WorldEnvironment.new()
+	world_environment = WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = Color(0.035, 0.045, 0.075)
@@ -35,11 +58,11 @@ func _create_environment() -> void:
 	environment.ambient_light_energy = 0.8
 	world_environment.environment = environment
 	add_child(world_environment)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-52.0, -28.0, 0.0)
-	sun.light_energy = 0.9
-	sun.shadow_enabled = false
-	add_child(sun)
+	sun_light = DirectionalLight3D.new()
+	sun_light.rotation_degrees = Vector3(-52.0, -28.0, 0.0)
+	sun_light.light_energy = 0.9
+	sun_light.shadow_enabled = false
+	add_child(sun_light)
 
 func _build_test_area() -> void:
 	_create_box("Ground", Vector3(100.0, 1.0, 100.0), Vector3(0.0, -0.5, 0.0), Color(0.16, 0.18, 0.23))
