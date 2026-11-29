@@ -33,7 +33,6 @@ func _start_game(profile: Dictionary) -> void:
 	player_instance.health_changed.connect(hud.update_player_health)
 	hud.update_player_health(player_instance.health, player_instance.MAX_HEALTH)
 	_apply_graphics_quality("low")
-	_spawn_final_boss(hud)
 
 func _spawn_final_boss(hud: Node) -> void:
 	var boss := CharacterBody3D.new()
