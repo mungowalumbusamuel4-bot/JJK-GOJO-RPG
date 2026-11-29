@@ -37,7 +37,18 @@ func _ready() -> void:
 	spawn_position = global_position
 	_emit_progression()
 	health_changed.emit(health, MAX_HEALTH)
+	_add_boss_title()
 
+
+func _add_boss_title() -> void:
+	var title := Label3D.new()
+	title.name = "BossTitle"
+	title.text = "BOSS FINAL — SATORU GOJO"
+	title.position = Vector3(0.0, 2.8, 0.0)
+	title.font_size = 32
+	title.modulate = Color(0.55, 0.82, 1.0)
+	title.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	add_child(title)
 
 
 func take_damage(amount: float) -> void:
