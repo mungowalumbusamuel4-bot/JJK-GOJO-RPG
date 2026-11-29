@@ -6,7 +6,7 @@ extends CharacterBody3D
 @export var dodge_speed: float = 13.0
 @export var acceleration: float = 24.0
 @export var look_sensitivity: float = 0.004
-@export var attack_damage: float = 25.0
+@export var attack_damage: float = 50.0
 @export var attack_range: float = 4.5
 
 @onready var camera_pivot: Node3D = $CameraPivot
@@ -25,7 +25,7 @@ var level: int = 1
 var experience: int = 0
 var skill_points: int = 0
 const MAX_LEVEL: int = 100
-const MAX_HEALTH: float = 200.0
+const MAX_HEALTH: float = 1500.0
 var health: float = MAX_HEALTH
 var respawn_timer: float = 0.0
 var spawn_position: Vector3 = Vector3.ZERO
@@ -195,7 +195,7 @@ func _use_gojo_technique(technique: String) -> void:
 			cooldown = purple_cooldown
 	if cooldown > 0.0:
 		return
-	var damages := {"blue": 40.0, "red": 65.0, "purple": 100.0}
+	var damages := {"blue": 120.0, "red": 180.0, "purple": 350.0}
 	var ranges := {"blue": 10.0, "red": 8.0, "purple": 14.0}
 	match technique:
 		"blue":
