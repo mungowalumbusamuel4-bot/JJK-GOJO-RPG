@@ -39,13 +39,13 @@ func _build_interface() -> void:
 	margin.add_child(column)
 
 	var title := Label.new()
-	title.text = "CRÉATION DE TON EXORCISTE"
+	title.text = "TU INCARNES LE BOSS FINAL"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 20)
 	column.add_child(title)
 
 	var subtitle := Label.new()
-	subtitle.text = "Ton choix de personnage sera définitif pour cette partie."
+	subtitle.text = "Personnage imposé pour cette partie : Satoru Gojo. Tu incarnes le Boss final."
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(subtitle)
@@ -68,7 +68,7 @@ func _build_interface() -> void:
 	grade_select.add_item("Grade 3")
 	grade_select.add_item("Grade 2")
 	grade_select.add_item("Grade 1")
-	grade_select.add_item("Classe spéciale")
+	grade_select.add_item("Classe spéciale")\n\tgrade_select.select(4)
 	column.add_child(grade_select)
 
 	_add_field_label(column, "Couleur provisoire de la tenue")
