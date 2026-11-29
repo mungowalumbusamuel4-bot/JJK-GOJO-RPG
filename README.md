@@ -72,3 +72,11 @@ Le choix est appliqué immédiatement à la lumière directionnelle de la scène
 - Les attaques et techniques existantes peuvent toucher le boss.
 - Le vaincre rapporte 1 000 EXP et affiche un message de victoire.
 - Cette première IA est volontairement simple ; les animations, les phases de combat et les effets spéciaux du boss restent à créer.
+
+
+## Incarner le Boss final
+- Le personnage jouable est fixé à Satoru Gojo pour cette version.
+- Le profil identifie Gojo comme `final_boss` ; son choix reste verrouillé pendant la partie.
+- Gojo possède 1 500 PV et un titre visible « BOSS FINAL — SATORU GOJO ».
+- Les dégâts des techniques Bleu, Rouge et Violet sont renforcés dans ce prototype.
+- Le boss séparé « Roi des Ombres » n’est plus créé au démarrage : le joueur incarne lui-même le Boss final.
