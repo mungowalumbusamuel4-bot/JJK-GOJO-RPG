@@ -53,7 +53,8 @@ func _build_interface() -> void:
 	_add_field_label(column, "Nom du personnage")
 	name_input = LineEdit.new()
 	name_input.placeholder_text = "Nom de ton exorciste"
-	name_input.text = "Exorciste"
+	name_input.text = "Satoru Gojo"
+	name_input.editable = false
 	column.add_child(name_input)
 
 	_add_field_label(column, "Genre")
@@ -100,13 +101,15 @@ func _add_field_label(parent: VBoxContainer, text_value: String) -> void:
 
 
 func _confirm_character() -> void:
-	var chosen_name := name_input.text.strip_edges()
+	var chosen_name := "Satoru Gojo"
 	if chosen_name.is_empty():
-		name_input.text = "Exorciste"
-		chosen_name = "Exorciste"
+		name_input.text = "Satoru Gojo"
+		chosen_name = "Satoru Gojo"
 
 	var profile := {
-		"name": chosen_name,
+		"name": "Satoru Gojo",
+		"character_id": "satoru_gojo",
+		"role": "final_boss",
 		"gender": gender_select.get_item_text(gender_select.selected),
 		"grade": grade_select.get_item_text(grade_select.selected),
 		"outfit_color": outfit_select.get_item_text(outfit_select.selected)
