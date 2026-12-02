@@ -16,18 +16,29 @@ var building_damage: Dictionary = {}
 
 func _process(delta: float) -> void:
 	if enemy_attack_cooldown > 0.0:
-		enemy_attack_cooldown -= delta
-	if is_instance_valid(player) and gojo_health > 0.0 and enemy_attack_cooldown <= 0.0:
-		for spirit in enemies:
-			if is_instance_valid(spirit) and player.global_position.distance_to(spirit.global_position) < 2.8:
-				gojo_health = maxf(0.0, gojo_health - 10.0)
-				gojo_bar.value = gojo_health
-				enemy_attack_cooldown = 1.2
-				if gojo_health <= 0.0:
-					status_label.text = "GOJO EST VAINCU — recommence la mission"
-				else:
-					status_label.text = "Gojo touché ! Vie restante : %d%%" % int(gojo_health)
-				break
+		enemy_attack_cooldown = maxf(0.0, enemy_attack_cooldown - delta)
+	if not is_instance_valid(player) or gojo_health <= 0.0:
+		return
+
+	# Les fleaux poursuivent Gojo a vitesse moderee, sans calcul physique couteux.
+	for spirit in enemies:
+		if not is_instance_valid(spirit):
+			continue
+		var to_player: Vector3 = player.global_position - spirit.global_position
+		var distance := to_player.length()
+		if distance > 2.0 and distance < 28.0:
+			var direction := Vector3(to_player.x, 0.0, to_player.z).normalized()
+			spirit.global_position += direction * 1.7 * delta
+			spirit.rotation.y = lerp_angle(spirit.rotation.y, atan2(-direction.x, -direction.z), delta * 4.0)
+		if distance < 2.8 and enemy_attack_cooldown <= 0.0:
+			gojo_health = maxf(0.0, gojo_health - 10.0)
+			gojo_bar.value = gojo_health
+			enemy_attack_cooldown = 1.2
+			if gojo_health <= 0.0:
+				status_label.text = "GOJO EST VAINCU — recommence la mission"
+			else:
+				status_label.text = "Gojo touche ! Vie restante : %d%%" % int(gojo_health)
+			break
 
 func _ready() -> void:
 	_build_world()
